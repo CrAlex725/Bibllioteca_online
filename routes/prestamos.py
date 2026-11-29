@@ -231,12 +231,17 @@ def devolver_prestamo(id):
     if not creador:
         return jsonify({"error":"El usuario No existe"}), 401
     
-    prestamo = Prestamo.query.filter_by(id=id).with_for_update().first()
+    prestamo = Prestamo.query.filter_by(id=id).first()
     
     if not prestamo:
         return jsonify({"error":"El prestamo No existe"}), 404
     
-        
+    ejemplar = Ejemplar.query.filter_by(
+        id=prestamo.ejemplar_id
+    ).with_for_update().first()
+    
+    prestamo = Prestamo.query.filter_by(id=id).with_for_update().first()
+    
     asignacion_creador = Asignacion.query.filter_by(
         usuario_id=creador.id,
         biblioteca_id=prestamo.biblioteca_id
