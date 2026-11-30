@@ -36,7 +36,7 @@ def usuario_de_prueba(app):
             email = "ab.cdef.123@user.com",
             username = "abcedfghij",
             name = "Abcdefghij",
-            rut = "19.234.444-k",
+            rut = "19.234.444-1",
             phone = "+56987654321",
             address = "Calle 1",
         )
@@ -101,7 +101,7 @@ def usuario_de_prueba_admin(app):
             email = "ab.cdef.123@admin.com",
             username = "lfcdefghij",
             name = "Abcdefghij",
-            rut = "20.234.444-k",
+            rut = "20.234.444-5",
             phone = "+56987654321",
             address = "Calle 1",
             is_admin = True
