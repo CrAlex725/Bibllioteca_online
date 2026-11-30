@@ -21,32 +21,47 @@ def test_normalizar_isbn_none():
 def test_normalizar_isbn_vacio():
     assert normalizar_isbn("") is None
     
-def test_normalizar_rut_con_guion():
-    assert normalizar_rut("15246092-5") == "152460925"
-    
-def test_normalizar_rut_con_guion_y_puntos():
-    assert normalizar_rut("15.246.092-5") == "152460925"
-    
-def test_normalizar_rut_con_espacios():
-    assert normalizar_rut("15 246   092 5") == "152460925"
-    
-def test_normalizar_rut_con_puntos_sin_guion():
-    assert normalizar_rut("15.246.0925") == "152460925"
-    
-def test_normalizar_rut_con_espacios_al_inicio_y_al_final():
-    assert normalizar_rut("    15.246.092-5    ") == "152460925"
-    
-def test_normalizar_rut_con_guiones_intermedios():
-    assert normalizar_rut("-1-5-2-4-6-0-9-2-5-") == "152460925"
-    
-def test_normalizar_rut_solo_con_guiones():
-    assert normalizar_rut("--------") is None
-    
-def test_normalizar_rut_solo_con_puntos():
-    assert normalizar_rut("..........") is None
-    
 def test_normalizar_rut_none():
     assert normalizar_rut(None) is None
     
+def test_normalizar_rut_numero():
+    assert normalizar_rut(123456789) is None
+
+def test_normalizar_rut_boolean():
+    assert normalizar_rut(True) is None
+
 def test_normalizar_rut_vacio():
     assert normalizar_rut("") is None
+    
+def test_normalizar_rut_invalido():
+    assert normalizar_rut("12.2D4.567-k") is None
+    
+def test_normalizar_rut_digito_verificador_invalido():
+    assert normalizar_rut("12.234.567-f") is None
+    
+def test_normalizar_rut_formato():
+    assert normalizar_rut("12.345.678-9") is None
+    
+def test_normalizar_rut_k():
+    assert normalizar_rut("20.000.003-K") == "20000003K"
+    
+def test_normalizar_rut_0():
+    assert normalizar_rut("20.000.008-0") == "200000080"
+    
+def test_normalizar_rut_con_guion():
+    assert normalizar_rut("15.246.092-9") == "152460929"
+    
+def test_normalizar_rut_con_espacios():
+    assert normalizar_rut("15 246 092 9") == "152460929"
+    
+def test_normalizar_rut_con_espacios_exteriores():
+    assert normalizar_rut("   15.246.092-9   ") == "152460929"
+    
+def test_normalizar_rut_sin_guion():
+    assert normalizar_rut("15.246.0929") == "152460929"
+    
+def test_normalizar_rut_sin_puntos():
+    assert normalizar_rut("15246092-9") == "152460929"
+    
+def test_normalizar_rut_con_minusculas():
+    assert normalizar_rut("20.000.003-k") == "20000003K"
