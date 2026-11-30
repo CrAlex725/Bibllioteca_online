@@ -211,6 +211,19 @@ def test_prestamos_post_json_invalido(client, token_usuario_comun):
     assert resp.status_code == 400
     assert resp.get_json()["error"] == "JSON Invalido o vacío"
     
+def test_prestamos_post_json_no_objeto(client, token_usuario_comun):
+    for contenido in ([], 123, "texto"):
+        resp = client.post(
+            '/prestamos',
+            json=contenido,
+            headers={
+                "Authorization": f"Bearer {token_usuario_comun}"
+            }
+        )
+
+        assert resp.status_code == 400
+        assert resp.get_json()["error"] == "JSON Invalido o vacío"
+    
 def test_prestamos_post_campos_no_otorgados(client, token_usuario_comun, usuario_de_prueba):
     resp = client.post('/prestamos',
         json={
@@ -221,7 +234,7 @@ def test_prestamos_post_campos_no_otorgados(client, token_usuario_comun, usuario
         })
     
     assert resp.status_code == 400
-    assert resp.get_json()["error"] == "El campo ejemplar es obligatorios"
+    assert resp.get_json()["error"] == "El campo ejemplar es obligatorio"
     
 def test_prestamos_post_ejemplares_id_string(client, usuario_de_prueba, token_usuario_comun):
     resp = client.post('/prestamos',
@@ -234,7 +247,46 @@ def test_prestamos_post_ejemplares_id_string(client, usuario_de_prueba, token_us
         })
     
     assert resp.status_code == 400
-    assert resp.get_json()["error"] == "los vaolres deben ser de tipo entero"
+    assert resp.get_json()["error"] == "El id del ejemplar debe ser un entero positivo"
+    
+def test_prestamos_post_ejemplares_id_boolean(client, usuario_de_prueba, token_usuario_comun):
+    resp = client.post('/prestamos',
+        json={
+            "ejemplar_id": True,
+            "rut": usuario_de_prueba["rut"]
+        },
+        headers={
+            "Authorization":f"Bearer {token_usuario_comun}"
+        })
+    
+    assert resp.status_code == 400
+    assert resp.get_json()["error"] == "El id del ejemplar debe ser un entero positivo"
+    
+def test_prestamos_post_ejemplares_id_decimal(client, usuario_de_prueba, token_usuario_comun):
+    resp = client.post('/prestamos',
+        json={
+            "ejemplar_id": 3.4,
+            "rut": usuario_de_prueba["rut"]
+        },
+        headers={
+            "Authorization":f"Bearer {token_usuario_comun}"
+        })
+    
+    assert resp.status_code == 400
+    assert resp.get_json()["error"] == "El id del ejemplar debe ser un entero positivo"
+    
+def test_prestamos_post_ejemplares_id_negativo(client, usuario_de_prueba, token_usuario_comun):
+    resp = client.post('/prestamos',
+        json={
+            "ejemplar_id": -1,
+            "rut": usuario_de_prueba["rut"]
+        },
+        headers={
+            "Authorization":f"Bearer {token_usuario_comun}"
+        })
+    
+    assert resp.status_code == 400
+    assert resp.get_json()["error"] == "El id del ejemplar debe ser un entero positivo"
     
 def test_prestamos_post_rut_no_otorgado(client, usuario_de_prueba, token_usuario_comun, exemplares_de_prueba):
     resp = client.post('/prestamos',
@@ -247,6 +299,36 @@ def test_prestamos_post_rut_no_otorgado(client, usuario_de_prueba, token_usuario
     
     assert resp.status_code == 400
     assert resp.get_json()["error"] == "El rut es obligatorio"
+    
+def test_prestamos_post_rut_ausente(client, token_usuario_comun):
+    resp = client.post(
+        '/prestamos',
+        json={
+            "ejemplar_id": 1
+        },
+        headers={
+            "Authorization": f"Bearer {token_usuario_comun}"
+        }
+    )
+
+    assert resp.status_code == 400
+    assert resp.get_json()["error"] == "El rut es obligatorio"
+
+
+def test_prestamos_post_rut_invalido(client, token_usuario_comun):
+    resp = client.post(
+        '/prestamos',
+        json={
+            "ejemplar_id": 1,
+            "rut": "12.234.567-f"
+        },
+        headers={
+            "Authorization": f"Bearer {token_usuario_comun}"
+        }
+    )
+
+    assert resp.status_code == 400
+    assert resp.get_json()["error"] == "El rut no es válido"
     
 def test_prestamos_post_dias_invalido_texto(client, usuario_de_prueba, token_usuario_comun, exemplares_de_prueba):
     resp = client.post('/prestamos',
@@ -281,7 +363,7 @@ def test_prestamos_post_dias_en_el_rango(client, usuario_de_prueba, token_usuari
         json={
             "ejemplar_id": exemplares_de_prueba[1]["id"],
             "rut": usuario_de_prueba["rut"],
-            "dias": "-2"
+            "dias": -2
         },
         headers={
             "Authorization": f"Bearer {token_usuario_comun}"
@@ -451,7 +533,7 @@ def test_prestamos_post_usuario_destinatario_inexistente(client, app, usuario_de
 def test_prestamos_post_usuario_destinatario_incompleto(client, app, usuario_de_prueba_perfil_incompleto, token_bibliotecario, exemplares_de_prueba):
     with app.app_context():
         us = db.session.get(Usuario, usuario_de_prueba_perfil_incompleto["id"])
-        us.rut= "213947845"
+        us.rut= "213947842"
         db.session.commit()
         us_rut = us.rut
         
@@ -518,11 +600,11 @@ def test_prestamos_post_destinatario_con_rol_no_permitido(
     client, app, usuario_de_prueba_perfil_incompleto, token_bibliotecario,
     exemplares_de_prueba, biblioteca_de_prueba, usuario_de_prueba_bibliotecario,
     roles_de_prueba
-):
+    ):
     with app.app_context():
         # 1) Completar perfil
         us = db.session.get(Usuario, usuario_de_prueba_perfil_incompleto["id"])
-        us.rut = "213947845"
+        us.rut = "213947842"
         us.phone = "+56911112222"
         us.address = "Calle Destino 1"
         db.session.commit()

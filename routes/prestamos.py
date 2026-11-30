@@ -52,38 +52,53 @@ def crear_prestamo():
     """
     data = request.get_json(silent=True)
     
-    if not data:
+    if not isinstance(data, dict) or not data:
         return jsonify({"error":"JSON Invalido o vacío"}), 400
     
     ejemplar_id = data.get('ejemplar_id')
     rut = data.get('rut')
     dias = data.get('dias')
     
-    if not ejemplar_id:
-        return jsonify({"error":"El campo ejemplar es obligatorios"}), 400
-    try:
+    if ejemplar_id is None:
+        return jsonify({"error": "El campo ejemplar es obligatorio"}), 400
+
+    if isinstance(ejemplar_id, bool):
+        return jsonify({"error": "El id del ejemplar debe ser un entero positivo"}), 400
+
+    if isinstance(ejemplar_id, int):
+        pass
+    elif isinstance(ejemplar_id, str) and ejemplar_id.isascii() and ejemplar_id.isdecimal():
         ejemplar_id = int(ejemplar_id)
-    except (TypeError, ValueError):
-        return jsonify({"error":"los vaolres deben ser de tipo entero"}), 400
+    else:
+        return jsonify({"error": "El id del ejemplar debe ser un entero positivo"}), 400
+
+    if ejemplar_id < 1:
+        return jsonify({"error": "El id del ejemplar debe ser un entero positivo"}), 400
+    
+    if rut is None or rut.strip() == "":
+        return jsonify({"error":"El rut es obligatorio"}), 400
     
     rut = normalizar_rut(rut)
     
-    if not rut:
-        return jsonify({"error":"El rut es obligatorio"}), 400
+    if rut is None:
+        return jsonify({"error": "El rut no es válido"}), 400
     
     if dias is None: 
         dias = 14
-    else:
-        try:
-            if isinstance(dias, bool):
-                raise ValueError
-            
-            dias =int(dias)
-        except(TypeError, ValueError):
-            return jsonify({"error":"dias debe ser un entero"}), 400
+    elif isinstance(dias, bool):
+        return jsonify({"error":"dias debe ser un entero"}), 400
+    
+    elif isinstance(dias, int):
+        pass
+    
+    elif isinstance(dias, str) and dias.isascii() and dias.isdecimal():
+        dias = int(dias)
         
+    else:
+        return jsonify({"error":"dias debe ser un entero"}), 400
+    
     if dias < 1 or dias > 30:
-        return jsonify ({"error":"dias debe estar entre 1 y 30"}), 400
+        return jsonify({"error": "dias debe estar entre 1 y 30"}), 400
         
     user_id = int(get_jwt_identity())
     creador = Usuario.query.filter_by(id=user_id).first()
@@ -121,9 +136,17 @@ def crear_prestamo():
         return jsonify({"error": "El libro no está completo, no se puede prestar"}), 409
     
     usuario_destinatario = Usuario.query.filter(
-        db.func.replace(db.func.replace(
-            Usuario.rut, '-', ""),".","") == rut
+        db.func.replace(
+            db.func.replace(
+                db.func.replace(Usuario.rut, '-', ''),
+            '.',
+            ''
+            ),
+            ' ',
+            ''
+        ) == rut
     ).with_for_update().first()
+        
     if not usuario_destinatario:
         return jsonify({"error":"El destinatario No existe"}), 404
     
