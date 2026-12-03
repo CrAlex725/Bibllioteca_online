@@ -60,27 +60,29 @@ def test_books_year_string(client):
     assert resp.get_json()["error"] == "Year Debe ser Numerico"
     
 def test_books_correcto(client, libro_de_prueba):
-    resp = client.get('/books', query_string={
-        "Titulo": "lib",
-        "Editorial": "zig",
-        "Autor": "ana",
-        "Categoria": "fantas",
-        "Year": "2003",
+    resp = client.get('/books', 
+        query_string={
+            "Titulo": "lib",
+            "Editorial": "zig",
+            "Autor": "ana",
+            "Categoria": "fantas",
+            "Year": "2003",
     })
     data = resp.get_json()
     assert resp.status_code == 200
-    assert len(data) == 1
-    assert data[0]["title"] == "Libro 1"
-    assert data[0]["year_publication"] == 2003
+    assert len(data["items"]) == 1
+    assert data["items"][0]["title"] == "Libro 1"
+    assert data["items"][0]["year_publication"] == 2003
     
 def test_books_filtro_titulo(client, libro_de_prueba):
-    resp = client.get('/books', query_string={
-        "Titulo": "lib",
-    })
+    resp = client.get('/books', 
+        query_string={
+            "Titulo": "lib"
+        })
     data = resp.get_json()
     assert resp.status_code == 200
-    assert len(data) == 1
-    assert data[0]["title"] == "Libro 1"
+    assert len(data["items"]) == 1
+    assert data["items"][0]["title"] == "Libro 1"
     
 def test_books_filtro_editorial(client, libro_de_prueba):
     resp = client.get('/books', query_string={
@@ -88,7 +90,7 @@ def test_books_filtro_editorial(client, libro_de_prueba):
     })
     data = resp.get_json()
     assert resp.status_code == 200
-    assert len(data) == 1
+    assert len(data["items"]) == 1
     
 def test_books_filtro_autor(client, libro_de_prueba):
     resp = client.get('/books', query_string={
@@ -96,8 +98,8 @@ def test_books_filtro_autor(client, libro_de_prueba):
     })
     data = resp.get_json()
     assert resp.status_code == 200
-    assert len(data) == 1
-    assert data[0]["autores"][0]["nombre"] == "Anaya"
+    assert len(data["items"]) == 1
+    assert data["items"][0]["autores"][0]["nombre"] == "Anaya"
     
 def test_books_filtro_categoría_year(client, libro_de_prueba):
     resp = client.get('/books', query_string={
@@ -106,8 +108,8 @@ def test_books_filtro_categoría_year(client, libro_de_prueba):
     })
     data = resp.get_json()
     assert resp.status_code == 200
-    assert len(data) == 1
-    assert data[0]["year_publication"] == 2003
+    assert len(data["items"]) == 1
+    assert data["items"][0]["year_publication"] == 2003
     
 def test_books_sin_filtros(client, libro_de_prueba):
     resp = client.get('/books')
@@ -115,15 +117,17 @@ def test_books_sin_filtros(client, libro_de_prueba):
     data = resp.get_json()
     
     assert resp.status_code == 200
-    assert len(data) == 1
+    assert len(data["items"]) == 1
 
 def test_books_sin_resultados(client):
     resp = client.get('/books', query_string={
         "Titulo": "Libro No existente"
     })
-    
+    data = resp.get_json()
     assert resp.status_code == 200
-    assert resp.get_json() == []
+    assert data["items"] == []
+    assert data["total"] == 0
+    assert data["has_next"] is False
 
 def test_books_argumento_con_caracter_especial(client, libro_de_prueba):
     resp = client.get('/books', query_string={
@@ -131,7 +135,47 @@ def test_books_argumento_con_caracter_especial(client, libro_de_prueba):
         })
     data = resp.get_json()
     assert resp.status_code == 200
-    assert len(data) == 1
+    assert len(data["items"]) == 1
+    
+def test_books_paginacion_default(client, libro_de_prueba):
+    resp = client.get('/books')
+    data = resp.get_json()
+    assert data["page"] == 1
+    assert data["per_page"] == 12
+    assert data["has_next"] is False
+
+
+def test_books_paginacion_pagina_vacia(client, libro_de_prueba):
+    resp = client.get('/books?page=99')
+    data = resp.get_json()
+    assert resp.status_code == 200
+    assert data["items"] == []
+    assert data["has_next"] is False
+
+
+def test_books_per_page_invalido(client, libro_de_prueba):
+    resp = client.get('/books?per_page=99999')
+    data = resp.get_json()
+    assert data["per_page"] == 12
+
+
+def test_books_incluye_campo_disponible(client, libro_de_prueba):
+    resp = client.get('/books')
+    data = resp.get_json()
+    assert "disponible" in data["items"][0]
+    assert isinstance(data["items"][0]["disponible"], bool)
+
+
+def test_books_filtro_editorial_id(client, app, libro_de_prueba):
+    with app.app_context():
+        l = Libro.query.filter_by(isbn=libro_de_prueba).first()
+        libro_id = l.id
+    resp = client.get('/books', query_string={
+        "editorial_id": libro_id
+    })
+    data = resp.get_json()
+    assert resp.status_code == 200
+    assert len(data["items"]) == 1
     
 # POST books/ sin permiso
 def test_books_post_sin_permiso(client, token_usuario_comun):

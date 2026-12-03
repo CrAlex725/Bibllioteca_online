@@ -1,6 +1,6 @@
 from flask import jsonify, request, Blueprint
 from sqlalchemy.exc import IntegrityError
-from models import (Usuario,Libro, Editorial, Autor)
+from models import (Usuario,Libro, Editorial, Autor, Prestamo, Ejemplar)
 from helpers import normalizar_isbn
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from services.openlibrary import buscar_por_isbn
@@ -99,6 +99,9 @@ def libros():
     categoria = request.args.get('Categoria')
     anio = request.args.get('Year')
     
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 12, type=int)
+    
     query = Libro.query
     
     if titulo:
@@ -122,9 +125,47 @@ def libros():
         except ValueError:
             return jsonify({'error':'Year Debe ser Numerico'}), 400
     
-    libros = query.all()
-    return jsonify([l.to_summary() for l in libros]), 200
+    if page < 1:
+        page = 1
+    
+    if per_page <1 or per_page > 100:
+        per_page = 12
+    
+    paginacion = query.paginate(page=page, per_page=per_page, error_out=False)
+    
+    disponibles = {}
+    resultado = (
+        db.session.query(Ejemplar.libro_id, db.func.count(Ejemplar.id))
+        .outerjoin(
+            Prestamo,
+            db.and_(
+                Prestamo.ejemplar_id == Ejemplar.id,
+                Prestamo.is_active == True,
+            ),
+        )
+        .filter(Prestamo.id.is_(None))
+        .group_by(Ejemplar.libro_id)
+        .all()
+    )
+    for libro_id, count in resultado:
+        disponibles[libro_id] = count > 0
 
+    # --- Armar respuesta ---
+    items = []
+    for libro in paginacion.items:
+        d = libro.to_summary()
+        d['disponible'] = disponibles.get(libro.id, False)
+        items.append(d)
+
+    return jsonify({
+        "items": items,
+        "total": paginacion.total,
+        "page": paginacion.page,
+        "per_page": paginacion.per_page,
+        "pages": paginacion.pages,
+        "has_next": paginacion.has_next,
+    }), 200
+    
 @books_bp.route('', methods=['POST'])
 @jwt_required()
 def crear_libro():
