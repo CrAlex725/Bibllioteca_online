@@ -1,3 +1,6 @@
+/* ============================================================
+   RESET Y BASE
+   ============================================================ */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -8,9 +11,16 @@ body {
   font-family: system-ui, -apple-system, sans-serif;
   background: #f4f6f8;
   min-height: 100vh;
+}
+
+/* ============================================================
+   LOGIN / REGISTRO
+   ============================================================ */
+.auth-page {
   display: flex;
-  justify-content: center;   /* centra horizontal */
-  align-items: center;       /* centra vertical */
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
   padding: 16px;
 }
 
@@ -20,13 +30,13 @@ body {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
   padding: 32px;
   width: 100%;
-  max-width: 400px;          /* ancho máximo en desktop */
+  max-width: 400px;
 }
 
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 12px;                 /* separación entre inputs */
+  gap: 12px;
 }
 
 .auth-form h2 {
@@ -43,7 +53,7 @@ body {
 
 .auth-form input:focus {
   outline: none;
-  border-color: #2563eb;     /* azul al enfocar */
+  border-color: #2563eb;
 }
 
 .auth-form button {
@@ -61,7 +71,7 @@ body {
 }
 
 .hidden {
-  display: none;             /* oculta el form de registro al inicio */
+  display: none;
 }
 
 .mensaje {
@@ -90,9 +100,116 @@ body {
   text-decoration: none;
 }
 
-/* Responsive: en pantallas muy pequeñas reducimos padding */
 @media (max-width: 480px) {
   .auth-container {
     padding: 20px;
   }
+}
+
+/* ============================================================
+   PÁGINA DE LIBROS
+   ============================================================ */
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-header a {
+  color: #2563eb;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.page-header h1 {
+  font-size: 22px;
+}
+
+.filtros {
+  display: flex;
+  gap: 12px;
+  padding: 0 16px 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.filtros input,
+.filtros select {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.filtros input {
+  flex: 1;
+}
+
+.books-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+  padding: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.book-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 16px;
+  background: white;
+}
+
+.book-card h3 {
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+
+.book-card p {
+  margin: 4px 0;
+  font-size: 14px;
+  color: #555;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.badge-disponible {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-no-disponible {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.cargar-mas-container {
+  text-align: center;
+  padding: 24px;
+}
+
+#load-more-btn {
+  padding: 10px 24px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+#load-more-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
 }

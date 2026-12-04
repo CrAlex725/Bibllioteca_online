@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AiLibrary - Libros</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="page-header">
+    <a href="dashboard.html">← Volver</a>
+    <h1>Catálogo de libros</h1>
+  </header>
+
+  <section class="filtros">
+    <input type="text" id="search-input" placeholder="Buscar por título...">
+    <select id="editorial-select">
+      <option value="">Todas las editoriales</option>
+    </select>
+  </section>
+
+  <div id="mensaje" class="mensaje"></div>
+
+  <main id="books-container" class="books-grid"></main>
+
+  <div class="cargar-mas-container">
+    <button id="load-more-btn">Cargar más</button>
+  </div>
+
+  <script src="js/books.js"></script>
+</body>
+</html>
