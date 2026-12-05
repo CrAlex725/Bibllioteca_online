@@ -64,6 +64,9 @@ function renderBooks(items, append) {
   items.forEach((libro) => {
     const card = document.createElement('article');
     card.className = 'book-card';
+    card.addEventListener('click', () => {
+      window.location.href = `book-detail.html?isbn=${libro.isbn}`;
+    })
 
     const titulo = document.createElement('h3');
     titulo.textContent = libro.title;
