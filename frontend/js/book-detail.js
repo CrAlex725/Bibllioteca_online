@@ -1,0 +1,115 @@
+// ============================================================
+// CONFIGURACIÓN
+// ============================================================
+const API_URL = 'http://127.0.0.1:5000';
+
+// ============================================================
+// REFERENCIAS AL DOM
+// ============================================================
+const bookDetailContainer = document.getElementById('book-detail');
+const mensaje = document.getElementById('mensaje');
+
+// ============================================================
+// UTILIDAD: mostrar mensajes
+// ============================================================
+function mostrarMensaje(texto, tipo = 'error') {
+  mensaje.textContent = texto;
+  mensaje.className = 'mensaje ' + tipo;
+}
+
+function limpiarMensaje() {
+  mensaje.textContent = '';
+  mensaje.className = 'mensaje';
+}
+
+// ============================================================
+// RENDERIZAR EL DETALLE
+// ============================================================
+function renderDetalle(libro) {
+  // Vaciar el contenedor antes de meter nada
+  bookDetailContainer.innerHTML = '';
+
+  // Título (h2)
+  const titulo = document.createElement('h2');
+  titulo.textContent = libro.title;
+  bookDetailContainer.appendChild(titulo);
+
+  // ISBN
+  const pIsbn = document.createElement('p');
+  pIsbn.textContent = 'ISBN: ' + libro.isbn;
+  bookDetailContainer.appendChild(pIsbn);
+
+  // Año
+  const pAnio = document.createElement('p');
+  pAnio.textContent = 'Año: ' + (libro.year_publication || 'Desconocido');
+  bookDetailContainer.appendChild(pAnio);
+
+  // Clasificación
+  const pClasificacion = document.createElement('p');
+  pClasificacion.textContent = 'Clasificación: ' + (libro.clasificacion || 'No disponible (inicia sesión para verla)');
+  bookDetailContainer.appendChild(pClasificacion);
+
+  // Editorial
+  const pEditorial = document.createElement('p');
+  pEditorial.textContent = 'Editorial: ' + (libro.editorial ? libro.editorial.nombre : 'No disponible');
+  bookDetailContainer.appendChild(pEditorial);
+
+  // Autores (array → string separado por comas)
+  const pAutores = document.createElement('p');
+  pAutores.textContent = 'Autores: ' + libro.autores.map(a => a.nombre).join(', ');
+  bookDetailContainer.appendChild(pAutores);
+
+  // Estado de la información
+  const pEstado = document.createElement('p');
+  pEstado.textContent = 'Estado: ' + (libro.is_complete ? 'Información completa' : 'Información incompleta');
+  bookDetailContainer.appendChild(pEstado);
+}
+
+// ============================================================
+// CARGAR EL DETALLE (async)
+// ============================================================
+async function cargarDetalle() {
+  // 1. Leer ISBN de la URL
+  const params = new URLSearchParams(window.location.search);
+  const isbn = params.get('isbn');
+
+  // 2. Si no hay ISBN, error y salir
+  if (!isbn) {
+    mostrarMensaje('Falta el ISBN en la URL');
+    return;
+  }
+
+  limpiarMensaje();
+
+  // 3. Leer token (puede ser null si no está logueado)
+  const token = localStorage.getItem('token');
+
+  try {
+    // 4. Fetch al backend
+    const headers = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const response = await fetch(`${API_URL}/books/${isbn}`, { headers });
+    const data = await response.json();
+
+    // 5. Si error, mostrar mensaje y salir
+    if (!response.ok) {
+      mostrarMensaje(data.error || 'Error al cargar el libro');
+      return;
+    }
+
+    // 6. Renderizar
+    renderDetalle(data);
+
+  } catch (err) {
+    mostrarMensaje('No se pudo conectar con el servidor');
+    console.error(err);
+  }
+}
+
+// ============================================================
+// INICIALIZACIÓN
+// ============================================================
+document.addEventListener('DOMContentLoaded', cargarDetalle);
