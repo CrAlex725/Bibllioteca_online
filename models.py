@@ -43,7 +43,9 @@ class Usuario(db.Model):
             "phone": self.phone,
             "email": self.email,
             "address": self.address,
-            "created_at": self.created_at.isoformat()
+            "created_at": self.created_at.isoformat(),
+            "is_admin": self.is_admin,
+            "roles": [a.rol.name for a in self.asignaciones]
         }
     
     def es_admin(self):
