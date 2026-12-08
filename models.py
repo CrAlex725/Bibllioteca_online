@@ -201,6 +201,7 @@ class Libro(db.Model):
         
     def to_dict(self):
         return {
+        "id": self.id,
         "isbn": self.isbn,
         "title": self.title,
         "year_publication": self.year_publication,
