@@ -214,3 +214,73 @@ body {
   background: #ccc;
   cursor: not-allowed;
 }
+
+/* ===== Formulario de nuevo préstamo ===== */
+.new-loan-form {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.form-section {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 16px;
+  border: 1px solid #ddd;
+}
+
+.form-section h2 {
+  font-size: 16px;
+  margin-bottom: 12px;
+  color: #1a1a1a;
+}
+
+.form-section label {
+  display: block;
+  margin-top: 12px;
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: #555;
+}
+
+.form-section input,
+.form-section select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.form-row {
+  display: flex;
+  gap: 8px;
+}
+
+.form-row input {
+  flex: 1;
+}
+
+#search-btn,
+#submit-btn {
+  padding: 10px 20px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  margin-top: 12px;
+}
+
+#search-btn:hover,
+#submit-btn:hover {
+  background: #1d4ed8;
+}
+
+#book-info {
+  margin-top: 12px;
+  font-size: 14px;
+  color: #166534;
+}
