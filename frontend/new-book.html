@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AiLibrary - Agregar libro</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="page-header">
+    <a href="books.html">← Volver al catálogo</a>
+    <h1>Agregar libro</h1>
+  </header>
+
+  <div id="mensaje" class="mensaje"></div>
+
+  <main class="new-loan-form">
+
+    <!-- PASO 1: buscar por ISBN -->
+    <section class="form-section">
+      <h2>1. Buscar por ISBN</h2>
+      <div class="form-row">
+        <input type="text" id="isbn-input" placeholder="ISBN (ej: 9780306406157)">
+        <button id="search-btn">Buscar</button>
+      </div>
+      <p id="source-info"></p>
+    </section>
+
+    <!-- PASO 2: formulario (oculto hasta que se busque) -->
+    <section class="form-section" id="book-form" style="display: none;">
+      <h2>2. Datos del libro</h2>
+
+      <label for="title-input">Título *</label>
+      <input type="text" id="title-input">
+
+      <label for="editorial-input">Editorial *</label>
+      <input type="text" id="editorial-input">
+
+      <label for="autores-input">Autores * (separados por comas)</label>
+      <input type="text" id="autores-input">
+
+      <label for="year-input">Año de publicación</label>
+      <input type="number" id="year-input" min="1" max="2100">
+
+      <label for="clasificacion-input">Clasificación</label>
+      <input type="text" id="clasificacion-input">
+
+      <label for="is-complete-input">
+        <input type="checkbox" id="is-complete-input" checked>
+        Información completa
+      </label>
+
+      <button id="submit-btn">Crear libro</button>
+    </section>
+
+  </main>
+
+  <script src="js/new-book.js"></script>
+</body>
+</html>
