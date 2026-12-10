@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AiLibrary - Editar libro</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="page-header">
+    <a href="books.html">← Volver al catálogo</a>
+    <h1>Editar libro</h1>
+  </header>
+
+  <div id="mensaje" class="mensaje"></div>
+
+  <main class="new-loan-form">
+
+    <section class="form-section">
+      <h2>Datos del libro</h2>
+
+      <label for="isbn-display">ISBN (no editable)</label>
+      <input type="text" id="isbn-display" disabled>
+
+      <label for="title-input">Título</label>
+      <input type="text" id="title-input">
+
+      <label for="editorial-select">Editorial</label>
+      <select id="editorial-select"></select>
+
+      <label for="autores-select">Autores (Ctrl/Cmd para seleccionar varios)</label>
+      <select id="autores-select" multiple size="5"></select>
+
+      <label for="year-input">Año de publicación</label>
+      <input type="number" id="year-input" min="1" max="2100">
+
+      <label for="clasificacion-input">Clasificación</label>
+      <input type="text" id="clasificacion-input">
+
+      <button id="submit-btn">Guardar cambios</button>
+    </section>
+
+  </main>
+
+  <script src="js/session.js"></script>
+  <script src="js/edit-book.js"></script>
+</body>
+</html>
