@@ -12,6 +12,8 @@ let currentEditorialId = '';
 let isLoading = false;
 let hasMore = true;
 
+let usuarioActual = null;
+
 // ============================================================
 // REFERENCIAS AL DOM
 // ============================================================
@@ -84,6 +86,18 @@ function renderBooks(items, append) {
     badge.className = 'badge ' + (libro.disponible ? 'badge-disponible' : 'badge-no-disponible');
     badge.textContent = libro.disponible ? 'Disponible' : 'No disponible';
     card.appendChild(badge);
+
+    
+    if (esAdmin(usuarioActual)) {
+      const editBtn = document.createElement('button');
+      editBtn.textContent = 'Editar';
+      editBtn.className = 'btn-editar';
+      editBtn.addEventListener('click', (e) => {
+        e.stopPropagation();  // evita que se dispare el clic de la tarjeta
+        window.location.href = `edit-book.html?isbn=${libro.isbn}`;
+      });
+      card.appendChild(editBtn);
+    }
 
     booksContainer.appendChild(card);
   });
@@ -175,9 +189,11 @@ function onLoadMore() {
 // ============================================================
 // INICIALIZACIÓN
 // ============================================================
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  usuarioActual = await obtenerUsuarioActual();
   cargarEditoriales();
   fetchBooks(false);
+  mostrarBotonAgregar();
 
   searchInput.addEventListener('input', onSearchInput);
   editorialSelect.addEventListener('change', onEditorialChange);

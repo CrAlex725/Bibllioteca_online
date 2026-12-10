@@ -10,6 +10,11 @@ const bookDetailContainer = document.getElementById('book-detail');
 const mensaje = document.getElementById('mensaje');
 
 // ============================================================
+// VARIABLES GLOBALES
+let usuarioActual = null
+// ============================================================
+
+// ============================================================
 // UTILIDAD: mostrar mensajes
 // ============================================================
 function mostrarMensaje(texto, tipo = 'error') {
@@ -63,6 +68,17 @@ function renderDetalle(libro) {
   const pEstado = document.createElement('p');
   pEstado.textContent = 'Estado: ' + (libro.is_complete ? 'Información completa' : 'Información incompleta');
   bookDetailContainer.appendChild(pEstado);
+
+  // Botón editar (solo admin)
+  if (esAdmin(usuarioActual)) {
+    const editBtn = document.createElement('button');
+    editBtn.textContent = 'Editar libro';
+    editBtn.className = 'btn-editar';
+    editBtn.addEventListener('click', () => {
+      window.location.href = `edit-book.html?isbn=${libro.isbn}`;
+    });
+    bookDetailContainer.appendChild(editBtn);
+  }
 }
 
 // ============================================================
@@ -112,4 +128,7 @@ async function cargarDetalle() {
 // ============================================================
 // INICIALIZACIÓN
 // ============================================================
-document.addEventListener('DOMContentLoaded', cargarDetalle);
+document.addEventListener('DOMContentLoaded', async () => {
+  usuarioActual = await obtenerUsuarioActual();
+  cargarDetalle();
+});

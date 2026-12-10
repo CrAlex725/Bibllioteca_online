@@ -27,3 +27,9 @@ function esBibliotecarioOAdmin(usuario) {
   const roles = usuario.roles || [];
   return usuario.is_admin === true || roles.includes('bibliotecario') || roles.includes('asistente');
 }
+
+async function mostrarBotonAgregar() {
+  if (!esBibliotecarioOAdmin(usuarioActual)) return;
+  const link = document.getElementById('add-book-link');
+  if (link) link.style.display = 'inline-block';
+}
