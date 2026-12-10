@@ -98,6 +98,7 @@ def libros():
     editorial = request.args.get('Editorial')
     categoria = request.args.get('Categoria')
     anio = request.args.get('Year')
+    editorial_id = request.args.get('editorial_id', type=int)
     
     page = request.args.get('page', 1, type=int)
     per_page = request.args.get('per_page', 12, type=int)
@@ -110,6 +111,9 @@ def libros():
     if editorial:
         query = query.join(Libro.editorial).filter(
             Editorial.nombre.ilike(f'%{editorial}%'))
+        
+    if editorial_id:
+        query = query.filter(Libro.editorial_id == editorial_id)
     
     if autor:
         query = query.filter(Libro.autores.any(
