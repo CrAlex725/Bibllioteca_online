@@ -79,6 +79,20 @@ function renderDetalle(libro) {
     });
     bookDetailContainer.appendChild(editBtn);
   }
+
+  // Botón eliminar (solo admin)
+  if (esAdmin(usuarioActual)) {
+    const deleteBtn = document.createElement('button');
+    deleteBtn.textContent = 'Eliminar libro';
+    deleteBtn.className = 'btn-eliminar';
+    deleteBtn.addEventListener('click', async () => {
+      const confirmar = confirm(`¿Eliminar "${libro.title}"? Esta acción no se puede deshacer.`);
+      if (!confirmar) return;
+      await eliminarLibroDesdeDetalle(libro.isbn);
+    });
+    bookDetailContainer.appendChild(deleteBtn);
+  }
+
 }
 
 // ============================================================
@@ -121,6 +135,30 @@ async function cargarDetalle() {
 
   } catch (err) {
     mostrarMensaje('No se pudo conectar con el servidor');
+    console.error(err);
+  }
+}
+
+// ============================================================
+// ELIMINAR LIBRO
+// ============================================================
+async function eliminarLibroDesdeDetalle(isbn) {
+  const token = localStorage.getItem('token');
+  try {
+    const response = await fetch(`${API_URL}/books/${isbn}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+
+    if (response.status === 204) {
+      window.location.href = 'books.html';
+      return;
+    }
+
+    const data = await response.json();
+    mostrarMensaje(data.error || 'Error al eliminar el libro');
+  } catch (err) {
+    mostrarMensaje('No se pudo conectar al servidor');
     console.error(err);
   }
 }

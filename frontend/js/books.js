@@ -99,8 +99,51 @@ function renderBooks(items, append) {
       card.appendChild(editBtn);
     }
 
+    if (esAdmin(usuarioActual)) {
+      const deleteBtn = document.createElement('button');
+      deleteBtn.textContent = 'Eleminar';
+      deleteBtn.className = 'btn-eliminar';
+      deleteBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const confirmar = confirm(`¿Eliminar "${libro.title}"? Esta accion no se puede deshacer.`);
+        if (!confirmar) return;
+        await eliminarLibro(libro.isbn);
+      });
+      card.appendChild(deleteBtn);
+    }
+
     booksContainer.appendChild(card);
   });
+}
+
+// ============================================================
+// 2.5. Eliminar Libros
+// ============================================================
+async function eliminarLibro(isbn) {
+  const token = localStorage.getItem('token');
+
+  try{
+    const response = await fetch(`${API_URL_BOOKS}/books/${isbn}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (response.status === 204) {
+      mostrarMensaje('Libro eliminado correctamente', 'exito');
+      currentPage = 1;
+      hasMore = true;
+      loadMoreBtn.disabled = false;
+      loadMoreBtn.textContent = 'Cargar más';
+      fetchBooks(false);
+      return;
+    }
+    
+    const data = await response.json();
+    mostrarMensaje(data.error || 'Error al eliminar el libro');
+
+  } catch (err){
+    mostrarMensaje('No se pudo conectar con el servidor');
+    console.error(err);
+  }
 }
 
 // ============================================================
