@@ -9,6 +9,9 @@ const API_URL = 'http://127.0.0.1:5000';
 const bookDetailContainer = document.getElementById('book-detail');
 const mensaje = document.getElementById('mensaje');
 
+const exemplarSection = document.getElementById('exemplars-section');
+const exemplarList = document.getElementById('exemplars-list');
+
 // ============================================================
 // VARIABLES GLOBALES
 let usuarioActual = null
@@ -132,6 +135,7 @@ async function cargarDetalle() {
 
     // 6. Renderizar
     renderDetalle(data);
+    await cargarEjemplar(data.id);
 
   } catch (err) {
     mostrarMensaje('No se pudo conectar con el servidor');
@@ -161,6 +165,48 @@ async function eliminarLibroDesdeDetalle(isbn) {
     mostrarMensaje('No se pudo conectar al servidor');
     console.error(err);
   }
+}
+
+async function cargarEjemplar(libroId) {
+  const token = localStorage.getItem('token');
+  if (!token) return;
+
+  try {
+    const response = await fetch(`${API_URL}/exemplars?libro_id=${libroId}`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+
+    if (!response.ok) return;
+
+    const ejemplares = await response.json();
+    renderEjemplares(ejemplares);
+
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function renderEjemplares(ejemplares) {
+  exemplarList.innerHTML= '';
+
+  if (ejemplares.length === 0) {
+    exemplarList.textContent = 'Este libro no tiene ejemplares.';
+    exemplarSection.style.display = 'block';
+    return;
+  }
+
+  ejemplares.forEach((ej) => {
+    const row = document.createElement('div');
+    row.className = 'exemplar-row';
+
+    const info = document.createElement('span');
+    info.textContent = `${ej.biblioteca.name} - Ejemplar #${ej.numero_ejemplar} (${ej.estado.nombre})`;
+    row.appendChild(info);
+
+    exemplarList.appendChild(row);
+  });
+
+  exemplarSection.style.display = 'block';
 }
 
 // ============================================================
