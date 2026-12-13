@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    
+
     <header class="page-header">
         <a href="books.html">← Volver al catálogo</a>
         <h1>Detalle del libro</h1>
@@ -17,6 +17,15 @@
 
     <section id="exemplars-section" class="exemplars-section" style="display: none;">
         <h2>Ejemplares</h2>
+
+        <div id="add-exemplar-form" style="display: none;">
+            <select id="biblioteca-select"></select>
+            <input type="number" id="numero-ejemplar-input" placeholder="Número (opcional)" min="1">
+            <button id="create-exemplar-btn">Crear ejemplar</button>
+        </div>
+
+        <button id="show-add-exemplar-btn" style="display: none;">+ Agregar ejemplar</button>
+
         <div id="exemplars-list"></div>
     </section>
 

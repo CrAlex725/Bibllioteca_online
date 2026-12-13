@@ -12,9 +12,16 @@ const mensaje = document.getElementById('mensaje');
 const exemplarSection = document.getElementById('exemplars-section');
 const exemplarList = document.getElementById('exemplars-list');
 
+const bibliotecaSelect = document.getElementById('biblioteca-select');
+const numeroEjemplarInput = document.getElementById('numero-ejemplar-input');
+const createExemplarBtn = document.getElementById('create-exemplar-btn');
+const showAddExemplarBtn = document.getElementById('show-add-exemplar-btn');
+const addExemplarForm = document.getElementById('add-exemplar-form');
+
 // ============================================================
 // VARIABLES GLOBALES
-let usuarioActual = null
+let usuarioActual = null;
+let currentLibroId = null;
 // ============================================================
 
 // ============================================================
@@ -135,7 +142,8 @@ async function cargarDetalle() {
 
     // 6. Renderizar
     renderDetalle(data);
-    await cargarEjemplar(data.id);
+    currentLibroId = data.id;
+    await cargarEjemplares(data.id);
 
   } catch (err) {
     mostrarMensaje('No se pudo conectar con el servidor');
@@ -167,7 +175,7 @@ async function eliminarLibroDesdeDetalle(isbn) {
   }
 }
 
-async function cargarEjemplar(libroId) {
+async function cargarEjemplares(libroId) {
   const token = localStorage.getItem('token');
   if (!token) return;
 
@@ -189,6 +197,10 @@ async function cargarEjemplar(libroId) {
 function renderEjemplares(ejemplares) {
   exemplarList.innerHTML= '';
 
+  if (esBibliotecarioOAdmin(usuarioActual)) {
+    showAddExemplarBtn.style.display = 'inline-block';
+  }
+
   if (ejemplares.length === 0) {
     exemplarList.textContent = 'Este libro no tiene ejemplares.';
     exemplarSection.style.display = 'block';
@@ -209,10 +221,108 @@ function renderEjemplares(ejemplares) {
   exemplarSection.style.display = 'block';
 }
 
+async function cargarBibliotecas() {
+  const token = localStorage.getItem('token');
+  const esAdminUser = esAdmin(usuarioActual);
+  const url = esAdminUser ? `${API_URL}/libraries` : `${API_URL}/libraries/mine`
+
+  try {
+    const response = await fetch(url, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+
+    if (!response.ok) {
+      bibliotecaSelect.innerHTML = '<option value="">No se pudieron cargar las bibliotecas</option>';
+      return;
+    }
+
+    const bibliotecas = await response.json();
+
+    if (bibliotecas.length === 0) {
+      bibliotecaSelect.innerHTML = '<option value="">No hay bibliotecas disponibles</option>';
+      return;
+    }
+
+    bibliotecaSelect.innerHTML = '<option value="">Selecciona una biblioteca</option>';
+    bibliotecas.forEach((b) => {
+      const option = document.createElement('option');
+      option.value = b.id;
+      option.textContent = b.name || b.biblioteca;
+      bibliotecaSelect.appendChild(option);
+    });
+
+  } catch (err) {
+    bibliotecaSelect.innerHTML = '<option value="">Error al cargar bibliotecas</option>';
+    console.error(err);
+  }
+}
+
+async function mostrarFormularioAgregar() {
+  showAddExemplarBtn.style.display = 'none';
+  addExemplarForm.style.display = 'block';
+  await cargarBibliotecas();
+}
+
+async function crearEjemplar() {
+  limpiarMensaje();
+
+  const bibliotecaId = bibliotecaSelect.value;
+  const numeroEjemplar = numeroEjemplarInput.value.trim();
+
+  if (!bibliotecaId) {
+    mostrarMensaje('Selecciona una biblioteca');
+    return;
+  }
+
+  if (!currentLibroId) {
+    mostrarMensaje('No se ha cargado el libro');
+    return;
+  }
+
+  const body = {
+    biblioteca_id: parseInt(bibliotecaId, 10),
+    libro_id: currentLibroId
+  };
+  if (numeroEjemplar) body.numero_ejemplar = parseInt(numeroEjemplar, 10);
+
+  const token = localStorage.getItem('token');
+
+  try {
+    const response = await fetch(`${API_URL}/exemplars`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify(body)
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      mostrarMensaje(data.error || 'Error al crear el ejemplar');
+      return;
+    }
+
+    mostrarMensaje('Ejemplar creado correctamente', 'exito');
+    addExemplarForm.style.display = 'none';
+    showAddExemplarBtn.style.display = 'inline-block';
+    numeroEjemplarInput.value = '';
+
+    await cargarEjemplares(currentLibroId);
+
+  } catch (err) {
+    mostrarMensaje('No se pudo conectar con el servidor');
+    console.error(err);
+  }
+}
+
 // ============================================================
 // INICIALIZACIÓN
 // ============================================================
 document.addEventListener('DOMContentLoaded', async () => {
   usuarioActual = await obtenerUsuarioActual();
+  showAddExemplarBtn.addEventListener('click', mostrarFormularioAgregar);
+  createExemplarBtn.addEventListener('click', crearEjemplar);
   cargarDetalle();
 });
