@@ -339,3 +339,26 @@ exemplars-section {
 .exemplar-row:last-child {
   border-bottom: none;
 }
+
+.btn-estado {
+  margin-left: 8px;
+  padding: 4px 10px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.btn-estado:hover {
+  background: #1d4ed8;
+}
+
+.estado-select-inline {
+  margin-left: 8px;
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 12px;
+}

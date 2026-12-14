@@ -20,9 +20,10 @@ const addExemplarForm = document.getElementById('add-exemplar-form');
 
 // ============================================================
 // VARIABLES GLOBALES
+// ============================================================
 let usuarioActual = null;
 let currentLibroId = null;
-// ============================================================
+let estadosCache = null;
 
 // ============================================================
 // UTILIDAD: mostrar mensajes
@@ -215,10 +216,118 @@ function renderEjemplares(ejemplares) {
     info.textContent = `${ej.biblioteca.name} - Ejemplar #${ej.numero_ejemplar} (${ej.estado.nombre})`;
     row.appendChild(info);
 
+    if (esBibliotecarioOAdmin(usuarioActual)) {
+      const estadoBtn = document.createElement('button');
+      estadoBtn.textContent = 'Cambiar estado';
+      estadoBtn.className = 'btn-estado';
+      estadoBtn.addEventListener('click', () => abrirCambioEstado(ej, row));
+      row.appendChild(estadoBtn);
+
+      const bajaBtn = document.createElement('button');
+      bajaBtn.textContent = 'De baja';
+      bajaBtn.className= 'btn-eliminar';
+      bajaBtn.addEventListener('click' , ()=> darDeBaja(ej));
+      row.appendChild(bajaBtn);
+    }
+
     exemplarList.appendChild(row);
   });
 
   exemplarSection.style.display = 'block';
+}
+
+async function abrirCambioEstado(ejemplar, row) {
+  limpiarMensaje();
+
+  const estados = await cargarEstados();
+  if (estados.length === 0) {
+    mostrarMensaje('No se pudieron cargar los estados');
+    return;
+  }
+
+  const existingSelect = row.querySelector('.estado-select-inline');
+  if (existingSelect) {
+    existingSelect.remove();
+    return;
+  }
+
+  const select = document.createElement('select');
+  select.className = 'estado-select-inline';
+  estados.forEach((e) => {
+    const option = document.createElement('option');
+    option.value = e.id;
+    option.textContent = e.nombre;
+    if (e.id === ejemplar.estado.id) option.selected = true;
+    select.appendChild(option);
+  });
+
+  const confirmBtn = document.createElement('button');
+  confirmBtn.textContent = 'Guardar';
+  confirmBtn.className = 'btn-estado';
+  confirmBtn.addEventListener('click', () => guardarEstado(ejemplar, select.value));
+
+  row.appendChild(select);
+  row.appendChild(confirmBtn);
+}
+
+async function guardarEstado(ejemplar, estadoId) {
+  limpiarMensaje();
+
+  const token = localStorage.getItem('token');
+
+  try {
+    const response = await fetch(`${API_URL}/exemplars/${ejemplar.id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ estado_id: parseInt(estadoId, 10) })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      mostrarMensaje(data.error || 'Error al cambiar el estado');
+      return;
+    }
+
+    mostrarMensaje('Estado actualizado correctamente', 'existo');
+    await cargarEjemplares(currentLibroId);
+
+  } catch (err) {
+    mostrarMensaje('No se pudo conectar con el servidor');
+    console.error(err);
+  }
+}
+
+async function darDeBaja(ejemplar) {
+  const confirmar = confirm(`¿Dar de baja el ejemplar #${ejemplar.numero_ejemplar} de ${ejemplar.biblioteca.name}?`);
+  if (!confirmar) return;
+
+  limpiarMensaje();
+
+  const token = localStorage.getItem('token');
+
+  try {
+    const response = await fetch(`${API_URL}/exemplars/${ejemplar.id}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+
+    if (response.status === 204) {
+      mostrarMensaje('Ejemplar dado de baja correctamente', 'exito');
+      await cargarEjemplares(currentLibroId);
+      return;
+    }
+
+    const data = await response.json();
+    mostrarMensaje(data.error || 'Error al dar de baja el ejemplar');
+
+  } catch (err) {
+    mostrarMensaje('No se pudo conectar con el servidor');
+    console.error(err);
+  }
 }
 
 async function cargarBibliotecas() {
@@ -254,6 +363,20 @@ async function cargarBibliotecas() {
   } catch (err) {
     bibliotecaSelect.innerHTML = '<option value="">Error al cargar bibliotecas</option>';
     console.error(err);
+  }
+}
+
+async function cargarEstados() {
+  if (estadosCache) return estadosCache;
+
+  try {
+    const response = await fetch(`${API_URL}/states`);
+    if (!response.ok) return [];
+    estadosCache = await response.json();
+    return estadosCache;
+  } catch (err) {
+    console.error(err);
+    return [];
   }
 }
 
