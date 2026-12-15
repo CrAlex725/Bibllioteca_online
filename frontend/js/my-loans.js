@@ -4,10 +4,20 @@
 const API_URL = 'http://127.0.0.1:5000';
 
 // ============================================================
+// Variables Globales
+// ============================================================
+let usuarioActual = null;
+let esGestor = false;
+
+// ============================================================
 // REFERENCIAS AL DOM
 // ============================================================
 const loansContainer = document.getElementById('loans-container');
 const mensaje = document.getElementById('mensaje');
+
+const filtrosSection = document.getElementById('filtros');
+const estadoFilter = document.getElementById('estado-filter');
+const vencidosFilter = document.getElementById('vencidos-filter');
 
 // ============================================================
 // UTILIDAD: mostrar mensajes
@@ -61,7 +71,11 @@ function renderLoans(prestamos) {
     }
     card.appendChild(estado);
 
+    const usuario = document.createElement('p');
+    usuario.textContent = 'Usuario: ' + prestamo.usuario.name;
+    card.appendChild(usuario);
     loansContainer.appendChild(card);
+
   });
 }
 
@@ -69,17 +83,27 @@ function renderLoans(prestamos) {
 // CARGAR PRÉSTAMOS
 // ============================================================
 async function cargarPrestamos() {
-  const token = localStorage.getItem('token');
+  limpiarMensaje();
 
+  const token = localStorage.getItem('token');
   if (!token) {
-    mostrarMensaje('Debes iniciar sesión para ver tus préstamos');
+    mostrarMensaje('Debes iniciar sesión para ver los préstamos');
     return;
   }
 
-  limpiarMensaje();
-
   try {
-    const response = await fetch(`${API_URL}/prestamos/mine`, {
+    let url;
+    if (esGestor) {
+      const params = new URLSearchParams();
+      if (estadoFilter.value !== '') params.append('is_active', estadoFilter.value);
+      if (vencidosFilter.checked) params.append('vencidos', 'true');
+      const qs = params.toString();
+      url = `${API_URL}/prestamos${qs ? '?' + qs : ''}`;
+    } else {
+      url = `${API_URL}/prestamos/mine`;
+    }
+
+    const response = await fetch(url, {
       headers: { 'Authorization': `Bearer ${token}` }
     });
 
@@ -91,7 +115,7 @@ async function cargarPrestamos() {
     const prestamos = await response.json();
 
     if (prestamos.length === 0) {
-      mostrarMensaje('No tienes préstamos registrados');
+      mostrarMensaje('No hay préstamos para mostrar');
       return;
     }
 
@@ -106,4 +130,15 @@ async function cargarPrestamos() {
 // ============================================================
 // INICIALIZACIÓN
 // ============================================================
-document.addEventListener('DOMContentLoaded', cargarPrestamos);
+document.addEventListener('DOMContentLoaded', async () => {
+  usuarioActual = await obtenerUsuarioActual();
+  esGestor = esBibliotecarioOAdmin(usuarioActual);
+
+  if (esGestor) {
+    filtrosSection.style.display = 'flex';
+    estadoFilter.addEventListener('change', cargarPrestamos);
+    vencidosFilter.addEventListener('change', cargarPrestamos);
+  }
+
+  cargarPrestamos();
+});

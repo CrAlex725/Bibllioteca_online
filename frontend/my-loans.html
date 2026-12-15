@@ -13,10 +13,23 @@
         <h1>Mis préstamos</h1>
     </header>
 
+    <section id="filtros" class="filtros" style="display: none;">
+        <select id="estado-filter">
+            <option value="">Todos</option>
+            <option value="">Activos</option>
+            <option value="">Devueltos</option>
+        </select>
+        <label>
+            <input type="checkbox" id="vencidos-filter">
+            Solo vencidos
+        </label>
+    </section>
+
     <div id="mensaje" class="mensaje"></div>
 
     <main id="loans-container" class="books-grid"></main>
 
+    <script src="js/session.js"></script>
     <script src="js/my-loans.js"></script>
 
 </body>
