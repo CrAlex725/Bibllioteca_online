@@ -58,6 +58,12 @@ function renderLoans(prestamos) {
     fechaVencimiento.textContent = 'Vence el: ' + new Date(prestamo.fecha_vencimiento).toLocaleDateString();
     card.appendChild(fechaVencimiento);
 
+    if (esGestor) {
+      const usuario = document.createElement('p');
+      usuario.textContent = 'Usuario: ' + prestamo.usuario.name;
+      card.appendChild(usuario);
+    }
+
     const estado = document.createElement('span');
     if (prestamo.fecha_devolucion) {
       estado.className = 'badge badge-devuelto';
@@ -71,11 +77,7 @@ function renderLoans(prestamos) {
     }
     card.appendChild(estado);
 
-    const usuario = document.createElement('p');
-    usuario.textContent = 'Usuario: ' + prestamo.usuario.name;
-    card.appendChild(usuario);
     loansContainer.appendChild(card);
-
   });
 }
 
@@ -84,6 +86,7 @@ function renderLoans(prestamos) {
 // ============================================================
 async function cargarPrestamos() {
   limpiarMensaje();
+  loansContainer.innerHTML = '';
 
   const token = localStorage.getItem('token');
   if (!token) {
