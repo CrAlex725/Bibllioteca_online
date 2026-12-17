@@ -89,6 +89,12 @@ async function cargarMias() {
 
 document.addEventListener('DOMContentLoaded', async () => {
   usuarioActual = await obtenerUsuarioActual();
+
+  const token = localStorage.getItem('token');
+  if (token) {
+    document.getElementById('add-library-link').style.display = 'inline-block';
+  }
+
   await cargarTodas();
   await cargarMias();
 });
