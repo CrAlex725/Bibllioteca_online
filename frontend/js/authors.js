@@ -8,7 +8,7 @@ let usuarioActual = null;
 
 function mostrarMensaje(texto, tipo = 'error') {
     mensaje.textContent = texto;
-    mensaje.className = 'mensaje' + tipo;
+    mensaje.className = 'mensaje ' + tipo;
 }
 
 function limpiarMensaje() {
