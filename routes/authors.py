@@ -241,7 +241,9 @@ def eliminar_autor(id):
     
     if not autor:
         return jsonify({"error":f"El autor No existe en la db"}), 404
-    
+      
+    if autor.libros:
+      return jsonify({"error":"No se puede elimiar, el autor tiene libros asociados"}), 409
     try:
         db.session.delete(autor)
         db.session.commit()
