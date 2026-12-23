@@ -69,6 +69,7 @@ async function eliminarEditorial(editorial) {
     if (response.status === 204) {
       mostrarMensaje('Editorial eliminada correctamente', 'exito');
       await cargarEditoriales();
+      setTimeout(() => limpiarMensaje(), 3000);
       return;
     }
 

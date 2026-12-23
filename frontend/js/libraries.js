@@ -87,6 +87,7 @@ async function eliminarBiblioteca(biblioteca) {
       mostrarMensaje('Biblioteca dada de baja correctamente', 'exito');
       await cargarTodas();
       await cargarMias();
+      setTimeout(() => limpiarMensaje(), 3000);
       return;
     }
 

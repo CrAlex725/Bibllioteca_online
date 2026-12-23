@@ -134,6 +134,7 @@ async function eliminarLibro(isbn) {
       loadMoreBtn.disabled = false;
       loadMoreBtn.textContent = 'Cargar más';
       fetchBooks(false);
+      setTimeout(() => limpiarMensaje(), 3000);
       return;
     }
     

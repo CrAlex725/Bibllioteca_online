@@ -53,8 +53,8 @@ function renderAutores(autores) {
 }
 
 async function eliminarAutor(autor) {
-    const consfirmar = confirm(`¿Eliminar al autor ${autor.nombre}"?`);
-    if (!consfirmar) return;
+    const confirmar = confirm(`¿Eliminar al autor ${autor.nombre}?`);
+    if (!confirmar) return;
 
     limpiarMensaje()
 
@@ -67,8 +67,9 @@ async function eliminarAutor(autor) {
         });
 
         if (response.status === 204) {
-            mostrarMensaje('Autor eliminado correctamente', 'existo');
+            mostrarMensaje('Autor eliminado correctamente', 'exito');
             await cargarAutores();
+            setTimeout(() => limpiarMensaje(), 3000);
             return;
         }
 
@@ -76,7 +77,7 @@ async function eliminarAutor(autor) {
         mostrarMensaje(data.error || 'Error al eliminar autor');
 
     } catch (err) {
-        mostrarMensaje('No se pudo conectar con el servidot');
+        mostrarMensaje('No se pudo conectar con el servidor');
         console.error(err);
     }
 }
