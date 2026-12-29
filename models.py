@@ -89,6 +89,12 @@ class Rol(db.Model):
     
     asignaciones = db.relationship('Asignacion', back_populates='rol')
     
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "name": self.name
+        }
+    
     def __repr__(self):
         return f'<Rol {self.name}>'
     
