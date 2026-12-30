@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AiLibrary - Nueva asignación</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="page-header">
+        <a href="asignaciones.html">← Volver a asignaciones</a>
+        <h1>Nueva Asignacion</h1>
+    </header>
+
+    <div id="mensaje" class="mensaje"></div>
+
+    <main class="new-loan-form">
+        <section class="form-section">
+            <h2>Datos de la asignación</h2>
+
+            <label for="rut-input">RUT del usuario *</label>
+            <input type="text" id="rut-input" placeholder="Ej: 12345678-9">
+
+            <label for="biblioteca-select">Biblioteca *</label>
+            <select id="biblioteca-select"></select>
+
+            <label for="rol-select">Rol *</label>
+            <select id="rol-select"></select>
+
+            <button id="submit-btn">Crear asignación</button>
+        </section>
+    </main>
+    
+    <script src="js/session.js"></script>
+    <script src="js/new-asignacion.js"></script>
+</body>
+</html>

@@ -212,18 +212,40 @@ def crear_asignacion():
         return jsonify({"error":"JSON inválido o vacío"}), 400
     
     usuario_id = data.get('usuario_id')
+    rut = data.get('usuario_rut')
     biblioteca_id = data.get('biblioteca_id')
     rol_id = data.get('rol_id')
     
-    if None in (usuario_id, biblioteca_id, rol_id):
-        return jsonify({"error": "Faltan campos obligatorios: usuario_id, biblioteca_id, rol_id"}), 400
+    if not usuario_id and not rut:
+        return jsonify({"error": "Debes enviar usuario_id o usuario_rut"}), 400
+    
+    if None in (biblioteca_id, rol_id):
+        return jsonify({"error": "Faltan campos obligatorios: biblioteca_id, rol_id"}), 400
     
     try:
-        usuario_id = int(usuario_id)
         biblioteca_id = int(biblioteca_id)
         rol_id = int(rol_id)
     except (ValueError, TypeError):
         return jsonify({"error": "Todos los datos deben ser enteros"}), 400
+    
+    if rut:
+        rut_norm = normalizar_rut(rut)
+        if not rut_norm:
+            return jsonify({"error": "El rut no es válido"}), 400
+        usuario_asignacion = Usuario.query.filter(
+            db.func.replace(db.func.replace(Usuario.rut, '-', ''), '.', '') == rut_norm
+        ).first()
+        if not usuario_asignacion:
+            return jsonify({"error": "El usuario NO existe"}), 404
+        usuario_id = usuario_asignacion.id
+    else:
+        try:
+            usuario_id = int(usuario_id)
+        except (ValueError, TypeError):
+            return jsonify({"error": "usuario_id debe ser un entero"}), 400
+        usuario_asignacion = Usuario.query.filter_by(id=usuario_id).first()
+        if not usuario_asignacion:
+            return jsonify({"error": "El usuario NO existe"}), 404
     
     user_id = int(get_jwt_identity())
     usuario = Usuario.query.filter_by(id=user_id).first()
