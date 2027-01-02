@@ -32,6 +32,37 @@ function limpiarMensaje() {
   mensaje.className = 'mensaje';
 }
 
+async function devolverPrestamo(prestamo) {
+  const confirmar = confirm(`¿Marcar como devuelto el préstamo de "${prestamo.ejemplar.libro.title}"?`);
+  if (!confirmar) return;
+
+  limpiarMensaje();
+
+  const token = localStorage.getItem('token');
+
+  try {
+    const response = await fetch(`${API_URL}/prestamos/${prestamo.id}/devolver`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      mostrarMensaje(data.error || 'Error al devolver el préstamo');
+      return;
+    }
+
+    mostrarMensaje('Préstamo devuelto correctamente', 'exito');
+    await cargarPrestamos();
+    setTimeout(() => limpiarMensaje(), 3000);
+
+  } catch (err) {
+    mostrarMensaje('No se pudo conectar con el servidor');
+    console.error(err);
+  }
+}
+
 // ============================================================
 // RENDERIZAR PRÉSTAMOS
 // ============================================================
@@ -76,6 +107,14 @@ function renderLoans(prestamos) {
       estado.textContent = 'Activo';
     }
     card.appendChild(estado);
+
+    if (esGestor && !prestamo.fecha_devolucion) {
+      const devolverBtn = document.createElement('button');
+      devolverBtn.textContent = 'Devolver';
+      devolverBtn.className = 'btn-devolver';
+      devolverBtn.addEventListener('click', () => devolverPrestamo(prestamo));
+      card.appendChild(devolverBtn);
+    }
 
     loansContainer.appendChild(card);
   });
